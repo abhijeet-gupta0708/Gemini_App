@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: gemini-chat
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: NODE_VERSION
+        value: 22.12.0
+
+# One service is enough: the Express API also serves the built client from
+# dist/, so the frontend and /api share an origin and need no CORS or API URL.
+#
+# Set GEMINI_API_KEY in the Render dashboard when the blueprint asks for it —
+# never commit it. Every push to the connected branch redeploys automatically.
+#
+# Free instances sleep when idle. The first request after a break can take up
+# to a minute; the UI retries /api/health and recovers on its own.

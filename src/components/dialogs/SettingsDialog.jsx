@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Dialog from "../ui/Dialog";
 import { Alert, Check, Moon, Monitor, Sun } from "../Icons";
+import { isLocalhost } from "../../lib/env";
 
 const THEMES = [
   { value: "light", label: "Light", icon: Sun },
@@ -83,7 +84,16 @@ export default function SettingsDialog({
           <div className="status-line">
             <span className="eyebrow__dot" data-offline="true" />
             <span>
-              Can’t reach the API server. Start it with <code>npm run server</code>.
+              {isLocalhost() ? (
+                <>
+                  Can’t reach the API server. Start it with <code>npm run server</code>.
+                </>
+              ) : (
+                <>
+                  Can’t reach the chat API. The backend may still be waking up — check again in a
+                  moment.
+                </>
+              )}
             </span>
           </div>
         ) : configured ? (

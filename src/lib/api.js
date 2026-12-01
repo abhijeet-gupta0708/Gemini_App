@@ -1,5 +1,12 @@
 const BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
+/**
+ * Free-tier hosts (Render, Fly, Railway) stop idle services, and waking one up
+ * can take 30-60 seconds. The health check therefore waits longer than a
+ * normal fetch so a cold start is not reported as "server offline".
+ */
+const HEALTH_TIMEOUT_MS = 20000;
+
 export class ApiError extends Error {
   constructor(message, status) {
     super(message);
@@ -15,7 +22,7 @@ export class ApiError extends Error {
 export async function getHealth() {
   try {
     const response = await fetch(`${BASE}/api/health`, {
-      signal: AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined,
+      signal: AbortSignal.timeout ? AbortSignal.timeout(HEALTH_TIMEOUT_MS) : undefined,
     });
     if (!response.ok) return null;
     return await response.json();
@@ -72,7 +79,10 @@ export async function streamChat({ message, history = [], signal, onDelta }) {
     });
   } catch (error) {
     if (error?.name === "AbortError") throw error;
-    throw new ApiError("Can't reach the API server. Is it running on port 5000?", 0);
+    throw new ApiError(
+      "Can't reach the chat API. The server may still be waking up — try again in a moment.",
+      0
+    );
   }
 
   if (!response.ok) {

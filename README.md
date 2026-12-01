@@ -112,6 +112,39 @@ src/
   index.css                design tokens and the whole component system
 ```
 
+## Deploying
+
+The API key must stay on a server, so this project needs a Node host. The
+Express server already serves the built client from `dist/`, which means one
+service runs the whole app and `/api` shares the page's origin.
+
+### One Render web service (recommended)
+
+1. Push the repository to GitHub.
+2. In Render choose **New → Blueprint** and select the repository.
+   `render.yaml` creates the `gemini-chat` service.
+3. When prompted, set `GEMINI_API_KEY` (it is marked `sync: false`, so it is
+   never stored in the repo).
+4. Open the service URL. The chat, streaming and health endpoint all come from
+   the same origin.
+5. Every push to the connected branch redeploys automatically.
+
+The free plan sleeps when idle, so the first request after a break may take up
+to a minute. The UI retries the health check for a few minutes and clears the
+"offline" notice by itself once the service wakes.
+
+### Vercel frontend + Render API
+
+1. Create the Render service above.
+2. Import the repository into Vercel and keep the **Vite** preset.
+3. Add `VITE_API_URL=https://<your-service>.onrender.com` under
+   **Settings → Environment Variables**.
+4. Redeploy. Vite inlines the value at build time, so editing it later requires
+   a new deployment.
+
+Never add `GEMINI_API_KEY` to Vercel and never prefix it with `VITE_` — any
+`VITE_*` value is shipped to the browser.
+
 ## Notes
 
 - Conversations never leave the browser. Clearing site data removes them.

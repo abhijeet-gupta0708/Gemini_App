@@ -1,5 +1,6 @@
 import { Alert, ArrowUpRight, Bulb, Code, Compass, Sparkles } from "../Icons";
 import { greeting, modelLabel } from "../../lib/format";
+import { isLocalhost } from "../../lib/env";
 
 const SUGGESTIONS = [
   {
@@ -71,10 +72,17 @@ export default function EmptyState({ onPick, health, onRefreshHealth }) {
           <Alert size={17} />
           <div>
             {serverDown ? (
-              <>
-                <strong>The API server isn’t running.</strong> Start it with{" "}
-                <code>npm run server</code> in a second terminal, then check again.
-              </>
+              isLocalhost() ? (
+                <>
+                  <strong>The API server isn’t running.</strong> Start it with{" "}
+                  <code>npm run server</code> in a second terminal, then check again.
+                </>
+              ) : (
+                <>
+                  <strong>Can’t reach the chat API.</strong> The backend may still be waking up.
+                  Wait a few seconds and check again.
+                </>
+              )
             ) : (
               <>
                 <strong>No Gemini API key found.</strong> Add{" "}

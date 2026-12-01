@@ -125,6 +125,8 @@ export default function App() {
      Health
   --------------------------------------------------------- */
 
+  const healthAttempts = useRef(0);
+
   const refreshHealth = useCallback(async () => {
     setHealth(undefined);
     const result = await getHealth();
@@ -132,8 +134,20 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    healthAttempts.current = 0;
     refreshHealth();
   }, [refreshHealth]);
+
+  // A free-tier backend sleeps when idle and can take a minute to wake. Keep
+  // checking while offline so the notice clears without a manual refresh.
+  useEffect(() => {
+    if (health !== null || healthAttempts.current >= 10) return undefined;
+    const timer = setTimeout(() => {
+      healthAttempts.current += 1;
+      refreshHealth();
+    }, 20000);
+    return () => clearTimeout(timer);
+  }, [health, refreshHealth]);
 
   /* ---------------------------------------------------------
      Toasts
